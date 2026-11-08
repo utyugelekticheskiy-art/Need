@@ -8,10 +8,11 @@ namespace Need
 {
     internal class Sensor : View
     {
-        private readonly Rune filledrune = new('█');
-        private readonly Rune aircenterrune = new('·');
-        private readonly Rune airborderedrune = new('-');
+        private readonly string filledString = new("██████");
+        private readonly string airCenterString = new("······");
+        private readonly string airBorderedString = new("------");
         private bool[,] sensors = new bool[8, 8];
+        private string currenrString = "";
 
         public Sensor()
         {
@@ -28,9 +29,8 @@ namespace Need
                     for (byte runa = 0; runa < 3; runa++)
                     {
                         Move(x * 6, y * 3 + runa);
-                        Rune TrueRuna = sensors[x, y] ? filledrune : (runa == 1 ? aircenterrune : airborderedrune);
-                        for (byte i = 0; i < 6; i++)
-                            AddRune(TrueRuna);
+                        currenrString = sensors[x, y] ? filledString : (runa == 1 ? airCenterString : airBorderedString);
+                        AddStr(currenrString);
                     }
                 }
             }
@@ -63,9 +63,8 @@ namespace Need
 
         public bool GetBools(byte x, byte y) => sensors[x, y];
 
-        public bool[,] GetBools()
+        public void GetBools(bool[,] bools)
         {
-            bool[,] bools = new bool[8, 8];
             for(byte y = 0; y < 8; y++)
             {
                 for(byte x = 0; x < 8; x++)
@@ -73,7 +72,6 @@ namespace Need
                     bools[x, y] = sensors[x, y];
                 }
             }
-            return bools;
         }
 
         public void Reset()

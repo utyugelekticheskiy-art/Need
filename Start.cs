@@ -222,8 +222,6 @@ namespace Need
             {
                 if(sender is DropDownList list)
                     TopBottom = list.Text == stringsTopBottom[0];
-                
-                
             };
             win.Add(settingsTopBottom);
 
@@ -323,7 +321,9 @@ namespace Need
             };
             Save.Accepting += (sender, e) => 
             {
-                _BoolsForDataChar[_targetChar] = (bool[,])sensor.GetBools().Clone();
+                if(!_BoolsForDataChar.ContainsKey(_targetChar))
+                    _BoolsForDataChar[_targetChar] = new bool[8, 8];
+                sensor.GetBools(_BoolsForDataChar[_targetChar]);
             };
             win.Add(Save);
 
