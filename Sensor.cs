@@ -1,4 +1,5 @@
 ﻿
+using System.Diagnostics;
 using System.Text;
 using Terminal.Gui.Input;
 using Terminal.Gui.ViewBase;
@@ -47,30 +48,33 @@ namespace Need
             return base.OnMouseEvent(mouse);
         }
 
-        public bool[,] GetBools(bool LeftRight = true, bool UpDown = true)
+        public void SetBools(bool[,] bools, bool LeftRight = true, bool TopBottom = true)
+        {
+            for(byte y = 0; y < 8; y++)
+            {
+                for(byte x = 0; x < 8; x++)
+                {
+                    int indexX = LeftRight ? x : (7 - x);
+                    int indexY = TopBottom ? y : (7 - y);
+                    sensors[indexX, indexY] = bools[x, y];
+                }
+            }
+        }
+
+        public bool GetBools(byte x, byte y) => sensors[x, y];
+
+        public bool[,] GetBools()
         {
             bool[,] bools = new bool[8, 8];
             for(byte y = 0; y < 8; y++)
             {
                 for(byte x = 0; x < 8; x++)
                 {
-                    int indexX = LeftRight ? x : (7 - x);
-                    int indexY = UpDown ? y : (7 - y);
-                    bools[x, y] = sensors[indexX, indexY];
+                    bools[x, y] = sensors[x, y];
                 }
             }
             return bools;
         }
-
-        public bool GetBools(byte x, byte y) => sensors[x, y];
-
-        public void SetBools(bool[,] bools, bool LeftRight = true, bool UpDown = true)
-        {
-            sensors = bools;
-        }
-
-
-
 
         public void Reset()
         {
