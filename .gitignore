@@ -1,0 +1,13 @@
+# Временные папки сборки C#
+[Bb]in/
+[Oo]bj/
+
+# Настройки среды разработки (VS и VS Code)
+.vs/
+.vscode/
+*.user
+*.userosscache
+*.sln.docstates
+
+# Логи и кэш
+*.log
