@@ -1,11 +1,11 @@
 ﻿
 using System.Collections.ObjectModel;
 using System.Data;
-using System.Text.Json;
 using Terminal.Gui.App;
 using Terminal.Gui.Drawing;
 using Terminal.Gui.ViewBase;
 using Terminal.Gui.Views;
+using Newtonsoft.Json;
 using System.Drawing;
 using System.Linq;
 //дохрена библиотек:\
@@ -14,10 +14,8 @@ namespace Need
 {
     internal class Start
     {
-
-        public static string notforwork = File.ReadAllText("Symbols.json");
-        public static readonly Dictionary<string, List<string>> _SymbolsDATA = JsonSerializer.Deserialize<Dictionary<string, List<string>>>(notforwork);
-        public static Dictionary<string, bool[,]> _BoolsForDataChar = [];
+        public static readonly Dictionary<string, List<string>> _SymbolsDATA = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(File.ReadAllText("Symbols.json"));
+        public static Dictionary<string, byte[]> _BytesForDataChar = [];
         private string targetChar = _SymbolsDATA["0"][0];//Берём первый символ
         public List<string> _TargetsCharsData = [];
         public event Action<string>? TargetCharChanged;
@@ -99,25 +97,27 @@ namespace Need
             };
             win.Add(labelfornumbers);
 
-            Label labelForEnglish = new()
+            Label labelForRussian = new()
             {
                 X = 77,
                 Y = 3,
+                Width = 7,
+                Height = 1,
+                Text = "RUSSIAN"
+            };
+            win.Add(labelForRussian );
+
+            Label labelForEnglish = new()
+            {
+                X = 77,
+                Y = 7,
                 Width = 7,
                 Height = 1,
                 Text = "ENGLISH"
             };
             win.Add(labelForEnglish);
 
-            Label labelForRussian = new()
-            {
-                X = 77,
-                Y = 7,
-                Width = 7,
-                Height = 1,
-                Text = "RUSSIAN"
-            };
-            win.Add(labelForRussian );
+            
 
             Label _ = new()
             {
@@ -156,27 +156,27 @@ namespace Need
             #endregion
 
             #region СТРОКА ДЛЯ АНГЛ БУКВ
-            MyLabel label2 = new()
-            {
-                X = 77,
-                Y = 4,
-                perenosString = 25,
-                strings = _SymbolsDATA["1"].ToArray()
-            };
-            label2.TargetChanged += (s) => _TargetChar = s;
-            win.Add(label2);
-            #endregion
-
-            #region СТРОКА ДЛЯ РУССКИХ БУКВ
             MyLabel label3 = new()
             {
                 X = 77,
                 Y = 8,
-                perenosString = 32,
-                strings = _SymbolsDATA["2"].ToArray()
+                perenosString = 25,
+                strings = _SymbolsDATA["1"].ToArray()
             };
             label3.TargetChanged += (s) => _TargetChar = s;
             win.Add(label3);
+            #endregion
+
+            #region СТРОКА ДЛЯ РУССКИХ БУКВ
+            MyLabel label2 = new()
+            {
+                X = 77,
+                Y = 4,
+                perenosString = 32,
+                strings = _SymbolsDATA["2"].ToArray()
+            };
+            label2.TargetChanged += (s) => _TargetChar = s;
+            win.Add(label2);
             #endregion
 
             #region СТРОКА ДЛЯ ОПИСАННЫХ СИМВОЛОВ
@@ -280,8 +280,8 @@ namespace Need
             Button Back = new()
             {
                 Text = "BACK",
-                X = 52,
-                Y = 4,
+                X = 64,
+                Y = 2,
                 Width = 10,
                 Height = 2,
             };
@@ -307,26 +307,67 @@ namespace Need
             {
                 Text = "SAVE",
                 X = 52,
-                Y = 6,
+                Y = 4,
                 Width = 10,
                 Height = 2,
             };
             Save.Accepting += (sender, e) => 
             {
-                if(!_BoolsForDataChar.ContainsKey(_TargetChar))
-                    _BoolsForDataChar[_TargetChar] = new bool[8, 8];
-                sensor.GetBools(_BoolsForDataChar[_TargetChar]);
-                if (!_TargetsCharsData.Contains(targetChar))
+                if(!_BytesForDataChar.ContainsKey(_TargetChar))
+                    _BytesForDataChar[_TargetChar] = new byte[8];
+                sensor.GetBytes(_BytesForDataChar[_TargetChar]);
+                var cache = JsonConvert.DeserializeObject<Dictionary<string, byte[]>>(File.ReadAllText("Cache.json"));
+                cache[_TargetChar] = _BytesForDataChar[_TargetChar];
+                File.WriteAllText("Cache.json", JsonConvert.SerializeObject(cache, Formatting.Indented));
+
+                if (!_TargetsCharsData.Contains(_TargetChar))
                 {
-                    _TargetsCharsData.Add(targetChar);
+                    _TargetsCharsData.Add(_TargetChar);
                     label5.strings = _TargetsCharsData.OrderBy(s => s).ToArray();
                     label5.SetNeedsDraw();
                 }
-                    
-                   
             };
             win.Add(Save);
 
+            Button UnSave = new()
+            {
+                Text = "UNSAVE",
+                X = 64,
+                Y = 4,
+                Width = 11,
+                Height = 2,
+            };
+            UnSave.Accepting += (sender, e) => 
+            {
+                if (_TargetsCharsData.Contains(_TargetChar) && _BytesForDataChar.ContainsKey(_TargetChar))
+                {
+                    _TargetsCharsData.Remove(_TargetChar);
+                    _BytesForDataChar.Remove(_TargetChar);
+                    sensor.Reset();
+                    label5.strings = _TargetsCharsData.OrderBy(s => s).ToArray();
+                    label5.SetNeedsDraw();
+                }
+            };
+            win.Add(UnSave);
+
+            Button ImportCache = new()
+            {
+                Text = "ImportCache",
+                X = 52,
+                Y = 6,
+                Width = 15,
+                Height = 2,
+            };
+            ImportCache.Accepting += (sender, e) =>
+            {
+                var cache = JsonConvert.DeserializeObject<Dictionary<string, byte[]>>(File.ReadAllText("Cache.json"));
+                _BytesForDataChar = cache;
+                label5.strings = cache.Keys.ToArray();
+                _TargetsCharsData = cache.Keys.ToList();
+                label5.SetNeedsDraw();
+                sensor.SetNeedsDraw();
+            };
+            win.Add(ImportCache);
             
             #endregion
 
@@ -335,8 +376,8 @@ namespace Need
                 labelfortarget.Text = s;
                 labelfortarget.SetNeedsDraw();
                 sensor.Reset();
-                if(!_BoolsForDataChar.TryGetValue(targetChar, out var _)) return;
-                sensor.SetBools(_BoolsForDataChar[targetChar], LeftRight, TopBottom);
+                if(!_BytesForDataChar.TryGetValue(targetChar, out var _)) return;
+                sensor.SetBytes(_BytesForDataChar[targetChar], LeftRight, TopBottom);
                 sensor.SetNeedsDraw();
             };
             app.Run(win);

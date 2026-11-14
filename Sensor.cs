@@ -1,4 +1,5 @@
 ﻿
+using System.Collections;
 using System.Diagnostics;
 using System.Text;
 using Terminal.Gui.Input;
@@ -53,12 +54,17 @@ namespace Need
             for(byte y = 0; y < 8; y++)
             {
                 for(byte x = 0; x < 8; x++)
-                {
-                    // int indexX = LeftRight ? x : (7 - x);
-                    // int indexY = TopBottom ? y : (7 - y);
                     sensors[x, y] = bools[x, y];
-                    
-                }
+            }
+        }
+
+        public void SetBytes(byte[] bytes, bool LeftRight = true, bool TopBottom = true)
+        {
+            BitArray bitArray = new(bytes);
+            for(byte y = 0; y < 8; y++)
+            {
+                for(byte x = 0; x < 8; x++)
+                    sensors[x, y] = bitArray[x * 8 + y];
             }
         }
 
@@ -71,6 +77,12 @@ namespace Need
                     bools[x, y] = sensors[x, y];
                 }
             }
+        }
+
+        public void GetBytes(byte[] bytes)
+        {
+            BitArray bitArray = new(sensors.Cast<bool>().ToArray());
+            bitArray.CopyTo(bytes, 0);
         }
 
         public void Reset()
