@@ -15,12 +15,13 @@ namespace Need
     internal class Start
     {
 
-        public static string notforwork = File.ReadAllText("Symbols(CanBeModified).json");
+        public static string notforwork = File.ReadAllText("Symbols.json");
         public static readonly Dictionary<string, List<string>> _SymbolsDATA = JsonSerializer.Deserialize<Dictionary<string, List<string>>>(notforwork);
         public static Dictionary<string, bool[,]> _BoolsForDataChar = [];
         private string targetChar = _SymbolsDATA["0"][0];//Берём первый символ
+        public List<string> _TargetsCharsData = [];
         public event Action<string>? TargetCharChanged;
-        public string _targetChar
+        public string _TargetChar
         {
             get => targetChar;
             set
@@ -32,12 +33,11 @@ namespace Need
                 }
             }
         } 
-        public bool LeftRight;
-        public bool TopBottom;
+        public bool LeftRight = true;
+        public bool TopBottom = true;
 
         public void App()
         {
-            
             //Создание моего окошка:)
             var app = Application.Create();
             app.Init();
@@ -45,7 +45,7 @@ namespace Need
             {
                 X = 0,
                 Y = 0,
-                Width = 133,
+                Width =  Dim.Fill(),
                 Height = Dim.Fill(),
                 BorderStyle = LineStyle.Heavy
             };
@@ -68,7 +68,7 @@ namespace Need
             {
                 Style = LineStyle.Heavy,
                 Orientation = Orientation.Vertical,
-                X = 64,
+                X = 75,
                 Y = 0,
                 Width = 0,
                 Height = Dim.Fill(),
@@ -81,17 +81,17 @@ namespace Need
 
             Label labelfortarget = new()
             {
-                X = 52,
+                X = 60,
                 Y = 20,
                 Width = Dim.Auto(),
                 Height = 2,
-                Text = _targetChar.ToString()
+                Text = _TargetChar.ToString()
             };
             win.Add(labelfortarget);
 
             Label labelfornumbers = new()
             {
-                X = 65,
+                X = 77,
                 Y = 0,
                 Width = 7,
                 Height = 1,
@@ -101,7 +101,7 @@ namespace Need
 
             Label labelForEnglish = new()
             {
-                X = 65,
+                X = 77,
                 Y = 3,
                 Width = 7,
                 Height = 1,
@@ -111,7 +111,7 @@ namespace Need
 
             Label labelForRussian = new()
             {
-                X = 65,
+                X = 77,
                 Y = 7,
                 Width = 7,
                 Height = 1,
@@ -121,8 +121,8 @@ namespace Need
 
             Label _ = new()
             {
-                X = 65,
-                Y = 20,
+                X = 77,
+                Y = 13,
                 Width = 7,
                 Height = 1,
                 Text = "_"
@@ -146,63 +146,53 @@ namespace Need
             #region СТРОКА ДЛЯ ЦИФР
             MyLabel label1 = new()
             {
-                X = 65,
+                X = 77,
                 Y = 1,
-                Width = Dim.Fill(),
-                Height = Dim.Auto(),
-                Text = "",
+                perenosString = 255,
+                strings = _SymbolsDATA["0"].ToArray()
             };
-            label1.TargetChanget += (s) => 
-            {
-                _targetChar = s;
-            };
-            for (byte i = 0; i < _SymbolsDATA["0"].Count; i++)
-                label1.Text += _SymbolsDATA["0"][i] + " ";
+            label1.TargetChanged += (s) => _TargetChar = s;
             win.Add(label1);
             #endregion
 
-            #region ТАБЛИЦА ДЛЯ АНГЛ БУКВ
+            #region СТРОКА ДЛЯ АНГЛ БУКВ
             MyLabel label2 = new()
             {
-                X = 65,
+                X = 77,
                 Y = 4,
-                Width = Dim.Fill(),
-                Height = Dim.Auto(),
-                Text = "",
-                perenosstring = 53
+                perenosString = 25,
+                strings = _SymbolsDATA["1"].ToArray()
             };
-            label2.TargetChanget += (s) => 
-            {
-                _targetChar = s;
-            };
-            for(byte i = 0; i < _SymbolsDATA["1"].Count; i++)
-            {
-                if(i == 26)
-                    label2.Text += "\n";
-                label2.Text += _SymbolsDATA["1"][i] + " ";
-            }
+            label2.TargetChanged += (s) => _TargetChar = s;
             win.Add(label2);
             #endregion
 
             #region СТРОКА ДЛЯ РУССКИХ БУКВ
             MyLabel label3 = new()
             {
-                X = 65,
+                X = 77,
                 Y = 8,
-                Width = Dim.Fill(),
-                Height = Dim.Auto(),
-                Text = "",
-                perenosstring = 66
+                perenosString = 32,
+                strings = _SymbolsDATA["2"].ToArray()
             };
-            label3.TargetChanget += (s) => 
-            {
-                _targetChar = s;
-            };
-            for(byte i = 0; i < _SymbolsDATA["2"].Count; i++)
-                label3.Text += _SymbolsDATA["2"][i] + " ";
+            label3.TargetChanged += (s) => _TargetChar = s;
             win.Add(label3);
             #endregion
 
+            #region СТРОКА ДЛЯ ОПИСАННЫХ СИМВОЛОВ
+
+            MyLabel label5 = new()
+            {
+                X = 77,
+                Y = 20,
+                Height = Dim.Auto(),
+                perenosString = 78
+            };
+            label5.TargetChanged += (s) => _TargetChar = s;
+                
+            win.Add(label5);
+
+            #endregion
             #endregion
 
             #region НАСТРОЙКИ
@@ -212,9 +202,9 @@ namespace Need
             {
                 X = 50,
                 Y = 8,
-                Width = 14,
+                Width = 13,
                 Height = 1,
-                Text = "TopBottom"
+                Text = "Top 🡪 Bottom"
             };
             ObservableCollection<string> stringsTopBottom = ["Top 🡪 Bottom", "Bottom 🡪 Top"];
             settingsTopBottom.Source = new ListWrapper<string>(stringsTopBottom);
@@ -222,6 +212,7 @@ namespace Need
             {
                 if(sender is DropDownList list)
                     TopBottom = list.Text == stringsTopBottom[0];
+                sensor.SetNeedsDraw();
             };
             win.Add(settingsTopBottom);
 
@@ -231,7 +222,7 @@ namespace Need
                 Y = 11,
                 Width = 13,
                 Height = 1,
-                Text = "LeftRight"
+                Text = "Left 🡪 Right"
             };
             ObservableCollection<string> stringsLeftRight = ["Left 🡪 Right", "Right 🡪 Left"];
             settingsLeftRight.Source = new ListWrapper<string>(stringsLeftRight);
@@ -240,6 +231,7 @@ namespace Need
             {
                 if(sender is DropDownList list)
                     LeftRight = list.Text == stringsLeftRight[0];
+                sensor.SetNeedsDraw();
             };
             win.Add(settingsLeftRight);
 
@@ -271,13 +263,13 @@ namespace Need
             {
                 for(byte i = 0; i != 3; i++)
                 {
-                    int index = _SymbolsDATA[$"{i}"].IndexOf(_targetChar);
+                    int index = _SymbolsDATA[$"{i}"].IndexOf(_TargetChar);
                     if(index != -1)
                     {
                         if(_SymbolsDATA[$"{i}"].Count() - 1 != index)
-                            _targetChar = _SymbolsDATA[$"{i}"][index += 1];
+                            _TargetChar = _SymbolsDATA[$"{i}"][index += 1];
                         else if(i != 2)
-                            _targetChar = _SymbolsDATA[$"{i += 1}"][0];
+                            _TargetChar = _SymbolsDATA[$"{i += 1}"][0];
                         break;
                     }
                 }
@@ -297,13 +289,13 @@ namespace Need
             {
                 for(byte i = 0; i != 3; i++)
                 {
-                    int index = _SymbolsDATA[$"{i}"].IndexOf(_targetChar);
+                    int index = _SymbolsDATA[$"{i}"].IndexOf(_TargetChar);
                     if(index != -1)
                     {
                         if(0 != index)
-                            _targetChar = _SymbolsDATA[$"{i}"][index -= 1];
+                            _TargetChar = _SymbolsDATA[$"{i}"][index -= 1];
                         else if(i != 0)
-                            _targetChar = _SymbolsDATA[$"{i -= 1}"].Last();
+                            _TargetChar = _SymbolsDATA[$"{i -= 1}"].Last();
                         break;
                     }
                 }
@@ -321,9 +313,17 @@ namespace Need
             };
             Save.Accepting += (sender, e) => 
             {
-                if(!_BoolsForDataChar.ContainsKey(_targetChar))
-                    _BoolsForDataChar[_targetChar] = new bool[8, 8];
-                sensor.GetBools(_BoolsForDataChar[_targetChar]);
+                if(!_BoolsForDataChar.ContainsKey(_TargetChar))
+                    _BoolsForDataChar[_TargetChar] = new bool[8, 8];
+                sensor.GetBools(_BoolsForDataChar[_TargetChar]);
+                if (!_TargetsCharsData.Contains(targetChar))
+                {
+                    _TargetsCharsData.Add(targetChar);
+                    label5.strings = _TargetsCharsData.OrderBy(s => s).ToArray();
+                    label5.SetNeedsDraw();
+                }
+                    
+                   
             };
             win.Add(Save);
 

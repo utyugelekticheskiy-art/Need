@@ -7,31 +7,38 @@ namespace Need
     internal class MyLabel : View
     { 
         //Label с поддержкой мыши... 
-        private string Target = "";
-        public byte perenosstring {get; set;}
-        public event Action<string>? TargetChanget;
+        public byte perenosString {get; set;}
+
+        private string[] _strings = Array.Empty<string>();
+        public string[] strings {get => _strings; set
+            {
+                _strings = value ?? Array.Empty<string>();
+                Text = "";
+                for(byte i = 0; i < _strings.Length; i++)
+                    Text += _strings[i] + (i == perenosString ? "\n" : " ");
+            }
+        }
+        public event Action<string>? TargetChanged;
+        
         public MyLabel()
         {
             CanFocus = true;
-            Width = Dim.Auto(DimAutoStyle.Text);
             Height = Dim.Auto(DimAutoStyle.Text);
+            Width = Dim.Auto(DimAutoStyle.Text);
         }
         protected override bool OnMouseEvent(Mouse mouse)
         {
             if (mouse.Flags.HasFlag(MouseFlags.LeftButtonReleased))
             {
                 mouse.Handled = true;
-                int index = mouse.Position.Value.X + (perenosstring * mouse.Position.Value.Y);
+                int index = mouse.Position.Value.X / 2 + mouse.Position.Value.Y * (perenosString + 1);
                 
-                if(index < Text.Length)
+                if(mouse.Position.Value.X < Text.Length)
                 {
-                    Target = Text[index].ToString();
-                    if(Target != " ")
-                        TargetChanget?.Invoke(Target);
+                    TargetChanged?.Invoke(strings[index]);
                 }
             }
             return base.OnMouseEvent(mouse);
         }
-        
     }
 }

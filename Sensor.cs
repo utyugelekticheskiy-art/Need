@@ -8,9 +8,9 @@ namespace Need
 {
     internal class Sensor : View
     {
-        private readonly string filledString = new("██████");
-        private readonly string airCenterString = new("······");
-        private readonly string airBorderedString = new("------");
+        private readonly string filledString = "██████";
+        private readonly string airCenterString = "······";
+        private readonly string airBorderedString = "------";
         private bool[,] sensors = new bool[8, 8];
         private string currenrString = "";
 
@@ -26,10 +26,10 @@ namespace Need
             {
                 for (byte x = 0; x < 8; x++)
                 {
-                    for (byte runa = 0; runa < 3; runa++)
+                    for (byte s = 0; s < 3; s++)
                     {
-                        Move(x * 6, y * 3 + runa);
-                        currenrString = sensors[x, y] ? filledString : (runa == 1 ? airCenterString : airBorderedString);
+                        Move(x * 6, y * 3 + s);
+                        currenrString = sensors[x, y] ? filledString : (s == 1 ? airCenterString : airBorderedString);
                         AddStr(currenrString);
                     }
                 }
@@ -54,14 +54,13 @@ namespace Need
             {
                 for(byte x = 0; x < 8; x++)
                 {
-                    int indexX = LeftRight ? x : (7 - x);
-                    int indexY = TopBottom ? y : (7 - y);
-                    sensors[indexX, indexY] = bools[x, y];
+                    // int indexX = LeftRight ? x : (7 - x);
+                    // int indexY = TopBottom ? y : (7 - y);
+                    sensors[x, y] = bools[x, y];
+                    
                 }
             }
         }
-
-        public bool GetBools(byte x, byte y) => sensors[x, y];
 
         public void GetBools(bool[,] bools)
         {
