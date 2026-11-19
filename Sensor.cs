@@ -1,7 +1,5 @@
 ﻿
 using System.Collections;
-using System.Diagnostics;
-using System.Text;
 using Terminal.Gui.Input;
 using Terminal.Gui.ViewBase;
 //работает - не трогаем
@@ -14,6 +12,7 @@ namespace Need
         private readonly string airBorderedString = "------";
         private bool[,] sensors = new bool[8, 8];
         private string currenrString = "";
+
 
         public Sensor()
         {
@@ -60,6 +59,7 @@ namespace Need
 
         public void SetBytes(byte[] bytes, bool LeftRight = true, bool TopBottom = true)
         {
+            if(bytes == null) return;
             BitArray bitArray = new(bytes);
             for(byte y = 0; y < 8; y++)
             {

@@ -18,4 +18,10 @@
     </None>
   </ItemGroup>
 
+  <ItemGroup>
+  <Compile Remove="Fonts\**" />
+  <None Include="Fonts\**" />
+</ItemGroup>
+
+
 </Project>

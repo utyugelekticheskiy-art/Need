@@ -4,7 +4,7 @@ using Terminal.Gui.ViewBase;
 //работает - не трогаем
 namespace Need
 {
-    internal class MyLabel : View
+    public class MyLabel : View
     { 
         //Label с поддержкой мыши... 
         public byte perenosString {get; set;}
